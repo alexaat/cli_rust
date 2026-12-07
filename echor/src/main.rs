@@ -21,5 +21,5 @@ struct Cli {
 
 fn main() {
     let cli = Cli::parse();
-    println!("{:#?}", cli);
+    print!("{}{}", cli.text.join(" "), if cli.n { "" } else { "\n" });
 }
