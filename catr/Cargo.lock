@@ -109,6 +109,7 @@ dependencies = [
  "predicates 2.1.5",
  "pretty_assertions",
  "rand",
+ "regex",
 ]
 
 [[package]]
