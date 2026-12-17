@@ -1,5 +1,6 @@
 use clap::{ArgGroup, Parser};
 use regex::Regex;
+use std::error::Error;
 use std::{
     fs,
     io::{self, BufReader, Read},
@@ -26,17 +27,20 @@ struct Config {
 pub fn run(error_code: &mut i32) {
     let config = Config::parse();
 
-    let mut line_conter = 1;
+    let mut line_counter = 1;
     for file in &config.file {
         match get_reader(&file) {
-            Ok(mut readable) => {
-                if let Err(e) = print_readable(&mut readable, &config, &mut line_conter) {
+            Ok(mut readable) => match read(&mut readable) {
+                Ok(text) => {
+                    print_lines(&text, &config, &mut line_counter);
+                }
+                Err(e) => {
                     let message = format!("catr: {}: {}", file, e);
                     //let re = Regex::new(r" \(os error \d+\)").unwrap();
                     //let message = re.replace_all(message.as_str(), "");
                     eprintln!("{}", message);
                 }
-            }
+            },
             Err(e) => {
                 let message = format!("catr: {}: {}", file, e);
                 //let re = Regex::new(r" \(os error \d+\)").unwrap();
@@ -48,7 +52,7 @@ pub fn run(error_code: &mut i32) {
     *error_code = 0;
 }
 
-fn get_reader(file: &String) -> Result<Box<dyn Read>, Box<dyn std::error::Error>> {
+fn get_reader(file: &String) -> Result<Box<dyn Read>, Box<dyn Error>> {
     if file == "-" {
         Ok(Box::new(BufReader::new(io::stdin())))
     } else {
@@ -57,22 +61,21 @@ fn get_reader(file: &String) -> Result<Box<dyn Read>, Box<dyn std::error::Error>
     }
 }
 
-fn print_readable(
-    readable: &mut Box<dyn Read>,
-    config: &Config,
-    line_conter: &mut i32,
-) -> Result<(), Box<dyn std::error::Error>> {
+fn read(readable: &mut Box<dyn Read>) -> Result<String, Box<dyn Error>> {
     let mut bytes = vec![];
     readable.read_to_end(&mut bytes)?;
-    let data = String::from_utf8_lossy(&bytes).into_owned();
-    for line in data.lines() {
+    Ok(String::from_utf8_lossy(&bytes).into_owned())
+}
+
+fn print_lines(text: &String, config: &Config, line_counter: &mut i32) {
+    for line in text.lines() {
         if config.number {
-            println!("{:>6}\t{}", line_conter, line);
-            *line_conter += 1;
+            println!("{:>6}\t{}", line_counter, line);
+            *line_counter += 1;
         } else if config.number_nonblank {
             if !line.is_empty() {
-                println!("{:>6}\t{}", line_conter, line);
-                *line_conter += 1;
+                println!("{:>6}\t{}", line_counter, line);
+                *line_counter += 1;
             } else {
                 println!();
             }
@@ -80,6 +83,4 @@ fn print_readable(
             println!("{}", line);
         }
     }
-
-    Ok(())
 }
