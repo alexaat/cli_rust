@@ -1,5 +1,4 @@
 use clap::{ArgGroup, Parser};
-use regex::Regex;
 use std::error::Error;
 use std::{
     fs,
@@ -24,7 +23,7 @@ struct Config {
     number_nonblank: bool,
 }
 
-pub fn run(error_code: &mut i32) {
+pub fn run(error_code: &mut i32, error_handler: fn(Box<dyn Error>, &String)) {
     let config = Config::parse();
 
     let mut line_counter = 1;
@@ -34,19 +33,9 @@ pub fn run(error_code: &mut i32) {
                 Ok(text) => {
                     print_lines(&text, &config, &mut line_counter);
                 }
-                Err(e) => {
-                    let message = format!("catr: {}: {}", file, e);
-                    //let re = Regex::new(r" \(os error \d+\)").unwrap();
-                    //let message = re.replace_all(message.as_str(), "");
-                    eprintln!("{}", message);
-                }
+                Err(e) => error_handler(e, file),
             },
-            Err(e) => {
-                let message = format!("catr: {}: {}", file, e);
-                //let re = Regex::new(r" \(os error \d+\)").unwrap();
-                //let message = re.replace_all(message.as_str(), "");
-                eprintln!("{}", message);
-            }
+            Err(e) => error_handler(e, file),
         }
     }
     *error_code = 0;
