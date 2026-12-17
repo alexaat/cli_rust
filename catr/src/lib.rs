@@ -23,7 +23,7 @@ struct Config {
     number_nonblank: bool,
 }
 
-pub fn run(error_code: &mut i32, error_handler: fn(Box<dyn Error>, &String)) {
+pub fn run(error_handler: fn(Box<dyn Error>, &String)) {
     let config = Config::parse();
 
     let mut line_counter = 1;
@@ -38,7 +38,6 @@ pub fn run(error_code: &mut i32, error_handler: fn(Box<dyn Error>, &String)) {
             Err(e) => error_handler(e, file),
         }
     }
-    *error_code = 0;
 }
 
 fn get_reader(file: &String) -> Result<Box<dyn Read>, Box<dyn Error>> {
