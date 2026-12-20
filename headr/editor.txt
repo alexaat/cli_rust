@@ -1,0 +1,101 @@
+#[test]
+fn test_empty_stdin() {
+    run_stdin(EMPTY, &[], "tests/expected/empty.txt.stdin");
+}
+
+#[test]
+fn test_empty_stdin_dash() {
+    run_stdin(EMPTY, &["-"], "tests/expected/empty.txt.stdin");
+}
+
+#[test]
+fn test_empty_stdin_c_3() {
+    run_stdin(EMPTY, &["-c", "3"], "tests/expected/empty.txt.c.3.stdin");
+}
+
+#[test]
+fn test_empty_stdin_dash_c_3() {
+    run_stdin(EMPTY, &["-", "-c", "3"], "tests/expected/empty.txt.c.3.stdin");
+}
+
+#[test]
+fn test_empty_stdin_c_300() {
+    run_stdin(EMPTY, &["-c", "300"], "tests/expected/empty.txt.c.300.stdin");
+}
+
+#[test]
+fn test_empty_stdin_dash_c_300() {
+    run_stdin(
+        EMPTY,
+        &["-", "-c", "300"],
+        "tests/expected/empty.txt.c.300.stdin",
+    );
+}
+
+#[test]
+fn test_empty_stdin_bytes_3() {
+    run_stdin(
+        EMPTY,
+        &["--bytes", "3"],
+        "tests/expected/empty.txt.bytes.3.stdin",
+    );
+}
+
+#[test]
+fn test_empty_stdin_dash_bytes_3() {
+    run_stdin(
+        EMPTY,
+        &["-", "--bytes", "3"],
+        "tests/expected/empty.txt.bytes.3.stdin",
+    );
+}
+
+#[test]
+fn test_empty_stdin_bytes_300() {
+    run_stdin(
+        EMPTY,
+        &["--bytes", "300"],
+        "tests/expected/empty.txt.bytes.300.stdin",
+    );
+}
+
+#[test]
+fn test_empty_stdin_dash_bytes_300() {
+    run_stdin(
+        EMPTY,
+        &["-", "--bytes", "300"],
+        "tests/expected/empty.txt.bytes.300.stdin",
+    );
+}
+
+#[test]
+fn test_empty_stdin_n_300() {
+    run_stdin(EMPTY, &["-n", "300"], "tests/expected/empty.txt.n.300.stdin");
+}
+
+#[test]
+fn test_empty_stdin_dash_n_300() {
+    run_stdin(
+        EMPTY,
+        &["-", "-n", "300"],
+        "tests/expected/empty.txt.n.300.stdin",
+    );
+}
+
+#[test]
+fn test_empty_stdin_lines_300() {
+    run_stdin(
+        EMPTY,
+        &["--lines", "300"],
+        "tests/expected/empty.txt.lines.300.stdin",
+    );
+}
+
+#[test]
+fn test_empty_stdin_dash_lines_300() {
+    run_stdin(
+        EMPTY,
+        &["-", "--lines", "300"],
+        "tests/expected/empty.txt.lines.300.stdin",
+    );
+}
