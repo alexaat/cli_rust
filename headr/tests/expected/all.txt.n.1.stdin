@@ -4,24 +4,10 @@
 Öne line, four words.
 
 ==> tests/inputs/two.txt <==
-Two lines,
-four words.
+Three lines,
 
 ==> tests/inputs/three.txt <==
 Three
-lines,
-four words.
 
 ==> tests/inputs/twelve.txt <==
 one
-two
-three
-four
-five
-six
-seven
-eight
-nine
-ten
-eleven
-twelve

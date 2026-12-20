@@ -1,10 +1,27 @@
 ==> tests/inputs/empty.txt <==
 
 ==> tests/inputs/one.txt <==
-Ön
+Öne line, four words.
+
 ==> tests/inputs/two.txt <==
-Two
+Three lines,
+four words.
+
 ==> tests/inputs/three.txt <==
-Thr
+Three
+lines,
+four words.
+
 ==> tests/inputs/twelve.txt <==
 one
+two
+three
+four
+five
+six
+seven
+eight
+nine
+ten
+eleven
+twelve

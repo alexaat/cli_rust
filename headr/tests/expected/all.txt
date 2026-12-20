@@ -4,7 +4,7 @@
 Öne line, four words.
 
 ==> tests/inputs/two.txt <==
-Two lines,
+Three lines,
 four words.
 
 ==> tests/inputs/three.txt <==
