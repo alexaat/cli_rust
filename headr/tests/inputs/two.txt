@@ -1,2 +1,2 @@
-Two lines.
-Four words.
+Two lines,
+four words.
