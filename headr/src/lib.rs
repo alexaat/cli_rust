@@ -9,7 +9,7 @@ use clap::{ArgGroup, Parser};
 //         /*"headr: can't combine line and byte counts"*/
 //         /*the argument '--lines <LINES>' cannot be used with '--bytes <BYTES>'*/
 // ))]
-struct Config {
+struct ConfigArgs {
     #[arg(value_name = "FILE")]
     file: Option<Vec<String>>,
     ///number all output lines (cannot be used with --bytes|-c)
@@ -20,53 +20,68 @@ struct Config {
     bytes: Option<String>,
 }
 
+#[derive(Debug)]
+enum COUNTS {
+    LINES(usize),
+    BYTES(usize),
+}
+#[derive(Debug)]
+struct Config {
+    file: Vec<String>,
+    counts: COUNTS,
+}
+
 pub fn run() {
-    let mut config = Config::parse();
-    if validate_arguments(&mut config) {
-        println!("{:#?}", config);
+    let config = ConfigArgs::parse();
+    match validate_arguments(&config) {
+        Ok(config) => {
+            println!("{:?}", config);
+        }
+        Err(e) => eprintln!("{}", e),
     }
 }
 
-fn validate_arguments(config: &mut Config) -> bool {
-    match &config.lines {
-        Some(lines) => match &config.bytes {
+fn validate_arguments(config_args: &ConfigArgs) -> Result<Config, String> {
+    let mut config = Config {
+        file: vec!["-".into()],
+        counts: COUNTS::LINES(10),
+    };
+
+    if let Some(file) = &config_args.file {
+        config.file = file.clone();
+    }
+
+    match &config_args.lines {
+        Some(lines) => match &config_args.bytes {
             Some(_) => {
-                eprintln!("headr: can't combine line and byte counts");
-                return false;
+                return Err(format!("headr: can't combine line and byte counts"));
             }
             None => match lines.parse::<usize>() {
                 Ok(lines) => {
                     if lines < 1 {
-                        let message = format!("headr: illegal line count -- {}", lines);
-                        eprintln!("{}", message);
-                        return false;
+                        return Err(format!("headr: illegal line count -- {}", lines));
                     }
+                    config.counts = COUNTS::LINES(lines);
                 }
                 Err(_) => {
-                    let message = format!("headr: illegal line count -- {}", lines);
-                    eprintln!("{}", message);
-                    return false;
+                    return Err(format!("headr: illegal line count -- {}", lines));
                 }
             },
         },
-        None => match &config.bytes {
+        None => match &config_args.bytes {
             Some(bytes) => match bytes.parse::<usize>() {
                 Ok(bytes) => {
                     if bytes < 1 {
-                        let message = format!("headr: illegal byte count -- {}", bytes);
-                        eprintln!("{}", message);
-                        return false;
+                        return Err(format!("headr: illegal byte count -- {}", bytes));
                     }
+                    config.counts = COUNTS::BYTES(bytes);
                 }
                 Err(_) => {
-                    let message = format!("headr: illegal byte count -- {}", bytes);
-                    eprintln!("{}", message);
-                    return false;
+                    return Err(format!("headr: illegal byte count -- {}", bytes));
                 }
             },
-            None => config.lines = Some("10".to_string()),
+            None => {}
         },
     }
-
-    true
+    Ok(config)
 }
