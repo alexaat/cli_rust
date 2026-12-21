@@ -13,10 +13,10 @@ struct Config {
     #[arg(value_name = "FILE")]
     file: Option<Vec<String>>,
     ///number all output lines (cannot be used with --bytes|-c)
-    #[arg(short = 'n', long = "lines")]
+    #[arg(short = 'n', long = "lines", allow_hyphen_values = true)]
     lines: Option<String>,
     ///number all output bytes (cannot be used with --lines|-n)
-    #[arg(short = 'c', long = "bytes")]
+    #[arg(short = 'c', long = "bytes", allow_hyphen_values = true)]
     bytes: Option<String>,
 }
 
