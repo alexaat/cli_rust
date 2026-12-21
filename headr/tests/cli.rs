@@ -22,7 +22,7 @@ fn usage() {
             .arg(flag)
             .assert()
             .success()
-            .stdout(predicate::str::contains("usage"));
+            .stdout(predicate::str::contains("Usage"));
     }
 }
 
@@ -55,15 +55,16 @@ fn skip_bad_file_all() {
 #[test]
 fn argumenst_clash() {
     for args in [
-        ["-c", "-n"],
-        ["-c", "--lines"],
-        ["--bytes", "-n"],
-        ["--bytes", "--lines"],
+        ["-c", "1", "-n", "1"],
+        ["-c", "1", "--lines", "1"],
+        ["--bytes", "1", "-n", "1"],
+        ["--bytes", "1", "--lines", "1"],
     ] {
         Command::cargo_bin(PRG)
             .unwrap()
             .args(args)
             .assert()
+            .success()
             .stderr(predicate::str::contains(
                 "headr: can't combine line and byte counts",
             ));
