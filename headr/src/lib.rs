@@ -1,4 +1,9 @@
 use clap::{ArgGroup, Parser};
+use std::{
+    error::Error,
+    fs,
+    io::{BufRead, BufReader, Read},
+};
 
 #[derive(Parser, Debug)]
 #[command(version, about = "Print the first 10 lines of each FILE to standard output.", long_about = None)]
@@ -35,9 +40,43 @@ pub fn run() {
     let config = ConfigArgs::parse();
     match validate_arguments(&config) {
         Ok(config) => {
-            println!("{:?}", config);
+            for f in config.file {
+                match get_reader(f.as_str()) {
+                    Ok(reader) => match config.counts {
+                        COUNTS::LINES(size) => {
+                            let buf_reader = BufReader::new(reader);
+                            let lines = buf_reader.lines().take(size);
+                            for line in lines {
+                                match line {
+                                    Ok(line) => println!("{}", line),
+                                    Err(e) => eprintln!("{}", e),
+                                }
+                            }
+                        }
+                        COUNTS::BYTES(size) => {
+                            let mut bytes = reader.take(size as u64);
+                            let mut buffer: Vec<u8> = Vec::with_capacity(size);
+                            bytes.read_to_end(&mut buffer).unwrap();
+                            let s = String::from_utf8_lossy(&buffer);
+                            print!("{}", s);
+                        }
+                    },
+                    Err(e) => {
+                        eprintln!("{}", e)
+                    }
+                }
+            }
         }
         Err(e) => eprintln!("{}", e),
+    }
+}
+
+fn get_reader(file: &str) -> Result<Box<dyn Read>, Box<dyn Error>> {
+    if file == "-" {
+        Ok(Box::new(BufReader::new(std::io::stdin())))
+    } else {
+        let file = fs::File::open(file)?;
+        Ok(Box::new(BufReader::new(file)))
     }
 }
 

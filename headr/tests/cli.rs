@@ -12,6 +12,10 @@ const TWO: &str = "tests/inputs/two.txt";
 const THREE: &str = "tests/inputs/three.txt";
 const TWELVE: &str = "tests/inputs/twelve.txt";
 const ALL: &str = "tests/inputs/empty.txt tests/inputs/one.txt tests/inputs/two.txt tests/inputs/three.txt tests/inputs/twelve.txt";
+/*
+    create protected file:
+    echo protected data > tests/inputs/protected.txt && chmod 000 tests/inputs/protected.txt
+*/
 const PROTECTED: &str = "tests/inputs/protected.txt";
 
 #[test]
