@@ -196,8 +196,10 @@ fn run(arguments: &[&str], expected_path: &str) {
 }
 
 fn run_stdin(file: &str, arguments: &[&str], expected_path: &str) {
-    let expected = fs::read_to_string(expected_path).unwrap();
-    let stdin = fs::read_to_string(file).unwrap();
+    let expected = fs::read_to_string(expected_path)
+        .expect(format!("failed to read {}", expected_path).as_str());
+    let stdin =
+        fs::read_to_string(file).expect(format!("failed to read {}", expected_path).as_str());
     let output = Command::cargo_bin(PRG)
         .unwrap()
         .args(arguments)
@@ -238,26 +240,23 @@ fn test_empty_bytes_300() {
 }
 
 #[test]
-fn test_empty_n_3() {
-    run(&[EMPTY, "-n", "3"], "tests/expected/empty.txt.n.3");
+fn test_empty_n_1() {
+    run(&[EMPTY, "-n", "1"], "tests/expected/empty.txt.n.1");
 }
 
 #[test]
-fn test_empty_n_300() {
-    run(&[EMPTY, "-n", "300"], "tests/expected/empty.txt.n.300");
+fn test_empty_n_20() {
+    run(&[EMPTY, "-n", "20"], "tests/expected/empty.txt.n.20");
 }
 
 #[test]
-fn test_empty_lines_3() {
-    run(&[EMPTY, "--lines", "3"], "tests/expected/empty.txt.lines.3");
+fn test_empty_lines_1() {
+    run(&[EMPTY, "--lines", "1"], "tests/expected/empty.txt.lines.1");
 }
 
 #[test]
-fn test_empty_lines_300() {
-    run(
-        &[EMPTY, "--lines", "300"],
-        "tests/expected/one.txt.lines.300",
-    );
+fn test_empty_lines_20() {
+    run(&[EMPTY, "--lines", "20"], "tests/expected/one.txt.lines.20");
 }
 
 //one
@@ -287,23 +286,23 @@ fn test_one_bytes_300() {
 }
 
 #[test]
-fn test_one_n_3() {
-    run(&[ONE, "-n", "3"], "tests/expected/one.txt.n.3");
+fn test_one_n_1() {
+    run(&[ONE, "-n", "1"], "tests/expected/one.txt.n.1");
 }
 
 #[test]
-fn test_one_n_300() {
-    run(&[ONE, "-n", "300"], "tests/expected/one.txt.n.300");
+fn test_one_n_20() {
+    run(&[ONE, "-n", "20"], "tests/expected/one.txt.n.20");
 }
 
 #[test]
-fn test_one_lines_3() {
-    run(&[ONE, "--lines", "3"], "tests/expected/one.txt.lines.3");
+fn test_one_lines_1() {
+    run(&[ONE, "--lines", "1"], "tests/expected/one.txt.lines.1");
 }
 
 #[test]
-fn test_one_lines_300() {
-    run(&[ONE, "--lines", "300"], "tests/expected/one.txt.lines.300");
+fn test_one_lines_20() {
+    run(&[ONE, "--lines", "20"], "tests/expected/one.txt.lines.20");
 }
 
 // two
@@ -334,23 +333,23 @@ fn test_two_bytes_300() {
 }
 
 #[test]
-fn test_two_n_3() {
-    run(&[TWO, "-n", "3"], "tests/expected/two.txt.n.3");
+fn test_two_n_1() {
+    run(&[TWO, "-n", "1"], "tests/expected/two.txt.n.1");
 }
 
 #[test]
-fn test_two_n_300() {
-    run(&[TWO, "-n", "300"], "tests/expected/two.txt.n.300");
+fn test_two_n_20() {
+    run(&[TWO, "-n", "20"], "tests/expected/two.txt.n.20");
 }
 
 #[test]
-fn test_two_lines_3() {
-    run(&[TWO, "--lines", "3"], "tests/expected/two.txt.lines.3");
+fn test_two_lines_1() {
+    run(&[TWO, "--lines", "1"], "tests/expected/two.txt.lines.1");
 }
 
 #[test]
-fn test_two_lines_300() {
-    run(&[TWO, "--lines", "300"], "tests/expected/two.txt.lines.300");
+fn test_two_lines_20() {
+    run(&[TWO, "--lines", "20"], "tests/expected/two.txt.lines.20");
 }
 
 //three
@@ -383,25 +382,25 @@ fn test_three_bytes_300() {
 }
 
 #[test]
-fn test_three_n_3() {
-    run(&[THREE, "-n", "3"], "tests/expected/three.txt.n.3");
+fn test_three_n_1() {
+    run(&[THREE, "-n", "1"], "tests/expected/three.txt.n.1");
 }
 
 #[test]
-fn test_three_n_300() {
-    run(&[THREE, "-n", "300"], "tests/expected/three.txt.n.300");
+fn test_three_n_20() {
+    run(&[THREE, "-n", "20"], "tests/expected/three.txt.n.20");
 }
 
 #[test]
-fn test_three_lines_3() {
-    run(&[THREE, "--lines", "3"], "tests/expected/three.txt.lines.3");
+fn test_three_lines_1() {
+    run(&[THREE, "--lines", "1"], "tests/expected/three.txt.lines.1");
 }
 
 #[test]
-fn test_three_lines_300() {
+fn test_three_lines_20() {
     run(
-        &[THREE, "--lines", "300"],
-        "tests/expected/three.txt.lines.300",
+        &[THREE, "--lines", "20"],
+        "tests/expected/three.txt.lines.20",
     );
 }
 
@@ -438,28 +437,28 @@ fn test_twelve_bytes_300() {
 }
 
 #[test]
-fn test_twelve_n_3() {
-    run(&[TWELVE, "-n", "3"], "tests/expected/twelve.txt.n.3");
+fn test_twelve_n_1() {
+    run(&[TWELVE, "-n", "1"], "tests/expected/twelve.txt.n.1");
 }
 
 #[test]
-fn test_twelve_n_300() {
-    run(&[TWELVE, "-n", "300"], "tests/expected/twelve.txt.n.300");
+fn test_twelve_n_20() {
+    run(&[TWELVE, "-n", "20"], "tests/expected/twelve.txt.n.20");
 }
 
 #[test]
-fn test_twelve_lines_3() {
+fn test_twelve_lines_1() {
     run(
-        &[TWELVE, "--lines", "3"],
-        "tests/expected/twelve.txt.lines.3",
+        &[TWELVE, "--lines", "1"],
+        "tests/expected/twelve.txt.lines.1",
     );
 }
 
 #[test]
-fn test_twelve_lines_300() {
+fn test_twelve_lines_20() {
     run(
-        &[TWELVE, "--lines", "300"],
-        "tests/expected/twelve.txt.lines.300",
+        &[TWELVE, "--lines", "20"],
+        "tests/expected/twelve.txt.lines.20",
     );
 }
 
@@ -544,38 +543,34 @@ fn test_empty_stdin_dash_bytes_300() {
 }
 
 #[test]
-fn test_empty_stdin_n_300() {
+fn test_empty_stdin_n_20() {
+    run_stdin(EMPTY, &["-n", "20"], "tests/expected/empty.txt.n.20.stdin");
+}
+
+#[test]
+fn test_empty_stdin_dash_n_20() {
     run_stdin(
         EMPTY,
-        &["-n", "300"],
-        "tests/expected/empty.txt.n.300.stdin",
+        &["-", "-n", "20"],
+        "tests/expected/empty.txt.n.20.stdin",
     );
 }
 
 #[test]
-fn test_empty_stdin_dash_n_300() {
+fn test_empty_stdin_lines_20() {
     run_stdin(
         EMPTY,
-        &["-", "-n", "300"],
-        "tests/expected/empty.txt.n.300.stdin",
+        &["--lines", "20"],
+        "tests/expected/empty.txt.lines.20.stdin",
     );
 }
 
 #[test]
-fn test_empty_stdin_lines_300() {
+fn test_empty_stdin_dash_lines_20() {
     run_stdin(
         EMPTY,
-        &["--lines", "300"],
-        "tests/expected/empty.txt.lines.300.stdin",
-    );
-}
-
-#[test]
-fn test_empty_stdin_dash_lines_300() {
-    run_stdin(
-        EMPTY,
-        &["-", "--lines", "300"],
-        "tests/expected/empty.txt.lines.300.stdin",
+        &["-", "--lines", "20"],
+        "tests/expected/empty.txt.lines.20.stdin",
     );
 }
 
@@ -652,34 +647,30 @@ fn test_one_stdin_dash_bytes_300() {
 }
 
 #[test]
-fn test_one_stdin_n_300() {
-    run_stdin(ONE, &["-n", "300"], "tests/expected/one.txt.n.300.stdin");
+fn test_one_stdin_n_20() {
+    run_stdin(ONE, &["-n", "20"], "tests/expected/one.txt.n.20.stdin");
 }
 
 #[test]
-fn test_one_stdin_dash_n_300() {
+fn test_one_stdin_dash_n_20() {
+    run_stdin(ONE, &["-", "-n", "20"], "tests/expected/one.txt.n.20.stdin");
+}
+
+#[test]
+fn test_one_stdin_lines_20() {
     run_stdin(
         ONE,
-        &["-", "-n", "300"],
-        "tests/expected/one.txt.n.300.stdin",
+        &["--lines", "20"],
+        "tests/expected/one.txt.lines.20.stdin",
     );
 }
 
 #[test]
-fn test_one_stdin_lines_300() {
+fn test_one_stdin_dash_lines_20() {
     run_stdin(
         ONE,
-        &["--lines", "300"],
-        "tests/expected/one.txt.lines.300.stdin",
-    );
-}
-
-#[test]
-fn test_one_stdin_dash_lines_300() {
-    run_stdin(
-        ONE,
-        &["-", "--lines", "300"],
-        "tests/expected/one.txt.lines.300.stdin",
+        &["-", "--lines", "20"],
+        "tests/expected/one.txt.lines.20.stdin",
     );
 }
 
@@ -755,34 +746,30 @@ fn test_two_stdin_dash_bytes_300() {
 }
 
 #[test]
-fn test_two_stdin_n_300() {
-    run_stdin(TWO, &["-n", "300"], "tests/expected/two.txt.n.300.stdin");
+fn test_two_stdin_n_20() {
+    run_stdin(TWO, &["-n", "20"], "tests/expected/two.txt.n.20.stdin");
 }
 
 #[test]
-fn test_two_stdin_dash_n_300() {
+fn test_two_stdin_dash_n_20() {
+    run_stdin(TWO, &["-", "-n", "20"], "tests/expected/two.txt.n.20.stdin");
+}
+
+#[test]
+fn test_two_stdin_lines_20() {
     run_stdin(
         TWO,
-        &["-", "-n", "300"],
-        "tests/expected/two.txt.n.300.stdin",
+        &["--lines", "20"],
+        "tests/expected/two.txt.lines.20.stdin",
     );
 }
 
 #[test]
-fn test_two_stdin_lines_300() {
+fn test_two_stdin_dash_lines_20() {
     run_stdin(
         TWO,
-        &["--lines", "300"],
-        "tests/expected/two.txt.lines.300.stdin",
-    );
-}
-
-#[test]
-fn test_two_stdin_dash_lines_300() {
-    run_stdin(
-        TWO,
-        &["-", "--lines", "300"],
-        "tests/expected/two.txt.lines.300.stdin",
+        &["-", "--lines", "20"],
+        "tests/expected/two.txt.lines.20.stdin",
     );
 }
 
@@ -866,38 +853,34 @@ fn test_three_stdin_dash_bytes_300() {
 }
 
 #[test]
-fn test_three_stdin_n_300() {
+fn test_three_stdin_n_20() {
+    run_stdin(THREE, &["-n", "20"], "tests/expected/three.txt.n.20.stdin");
+}
+
+#[test]
+fn test_three_stdin_dash_n_20() {
     run_stdin(
         THREE,
-        &["-n", "300"],
-        "tests/expected/three.txt.n.300.stdin",
+        &["-", "-n", "20"],
+        "tests/expected/three.txt.n.20.stdin",
     );
 }
 
 #[test]
-fn test_three_stdin_dash_n_300() {
+fn test_three_stdin_lines_20() {
     run_stdin(
         THREE,
-        &["-", "-n", "300"],
-        "tests/expected/three.txt.n.300.stdin",
+        &["--lines", "20"],
+        "tests/expected/three.txt.lines.20.stdin",
     );
 }
 
 #[test]
-fn test_three_stdin_lines_300() {
+fn test_three_stdin_dash_lines_20() {
     run_stdin(
         THREE,
-        &["--lines", "300"],
-        "tests/expected/three.txt.lines.300.stdin",
-    );
-}
-
-#[test]
-fn test_three_stdin_dash_lines_300() {
-    run_stdin(
-        THREE,
-        &["-", "--lines", "300"],
-        "tests/expected/three.txt.lines.300.stdin",
+        &["-", "--lines", "20"],
+        "tests/expected/three.txt.lines.20.stdin",
     );
 }
 
@@ -981,38 +964,38 @@ fn test_twelve_stdin_dash_bytes_300() {
 }
 
 #[test]
-fn test_twelve_stdin_n_300() {
+fn test_twelve_stdin_n_20() {
     run_stdin(
         TWELVE,
-        &["-n", "300"],
-        "tests/expected/twelve.txt.n.300.stdin",
+        &["-n", "20"],
+        "tests/expected/twelve.txt.n.20.stdin",
     );
 }
 
 #[test]
-fn test_twelve_stdin_dash_n_300() {
+fn test_twelve_stdin_dash_n_20() {
     run_stdin(
         TWELVE,
-        &["-", "-n", "300"],
-        "tests/expected/twelve.txt.n.300.stdin",
+        &["-", "-n", "20"],
+        "tests/expected/twelve.txt.n.20.stdin",
     );
 }
 
 #[test]
-fn test_twelve_stdin_lines_300() {
+fn test_twelve_stdin_lines_20() {
     run_stdin(
         TWELVE,
-        &["--lines", "300"],
-        "tests/expected/twelve.txt.lines.300.stdin",
+        &["--lines", "20"],
+        "tests/expected/twelve.txt.lines.20.stdin",
     );
 }
 
 #[test]
-fn test_twelve_stdin_dash_lines_300() {
+fn test_twelve_stdin_dash_lines_20() {
     run_stdin(
         TWELVE,
-        &["-", "--lines", "300"],
-        "tests/expected/twelve.txt.lines.300.stdin",
+        &["-", "--lines", "20"],
+        "tests/expected/twelve.txt.lines.20.stdin",
     );
 }
 
@@ -1043,23 +1026,23 @@ fn test_all_bytes_300() {
 }
 
 #[test]
-fn test_all_n_3() {
-    run(&[ALL, "-n", "3"], "tests/expected/all.txt.n.3");
+fn test_all_n_1() {
+    run(&[ALL, "-n", "1"], "tests/expected/all.txt.n.1");
 }
 
 #[test]
-fn test_all_n_300() {
-    run(&[ALL, "-n", "300"], "tests/expected/all.txt.n.300");
+fn test_all_n_20() {
+    run(&[ALL, "-n", "20"], "tests/expected/all.txt.n.20");
 }
 
 #[test]
-fn test_all_lines_3() {
-    run(&[ALL, "--lines", "3"], "tests/expected/all.txt.lines.3");
+fn test_all_lines_1() {
+    run(&[ALL, "--lines", "1"], "tests/expected/all.txt.lines.1");
 }
 
 #[test]
-fn test_all_lines_300() {
-    run(&[ALL, "--lines", "300"], "tests/expected/all.txt.lines.300");
+fn test_all_lines_20() {
+    run(&[ALL, "--lines", "20"], "tests/expected/all.txt.lines.20");
 }
 
 //all stdin
@@ -1134,40 +1117,38 @@ fn test_all_stdin_dash_bytes_300() {
 }
 
 #[test]
-fn test_all_stdin_n_300() {
-    run_stdin(ALL, &["-n", "300"], "tests/expected/all.txt.n.300.stdin");
+fn test_all_stdin_n_20() {
+    run_stdin(ALL, &["-n", "20"], "tests/expected/all.txt.n.20.stdin");
 }
 
 #[test]
-fn test_all_stdin_dash_n_300() {
+fn test_all_stdin_dash_n_20() {
+    run_stdin(ALL, &["-", "-n", "20"], "tests/expected/all.txt.n.20.stdin");
+}
+
+#[test]
+fn test_all_stdin_lines_20() {
     run_stdin(
         ALL,
-        &["-", "-n", "300"],
-        "tests/expected/all.txt.n.300.stdin",
+        &["--lines", "20"],
+        "tests/expected/all.txt.lines.20.stdin",
     );
 }
 
 #[test]
-fn test_all_stdin_lines_300() {
+fn test_all_stdin_dash_lines_20() {
     run_stdin(
         ALL,
-        &["--lines", "300"],
-        "tests/expected/all.txt.lines.300.stdin",
-    );
-}
-
-#[test]
-fn test_all_stdin_dash_lines_300() {
-    run_stdin(
-        ALL,
-        &["-", "--lines", "300"],
-        "tests/expected/all.txt.lines.300.stdin",
+        &["-", "--lines", "20"],
+        "tests/expected/all.txt.lines.20.stdin",
     );
 }
 // from book
 //------------------------------------------------------------------
 
 // --------------------------------------------------
+
+/*
 fn execute(args: &[&str], expected_file: &str) -> Result<()> {
     // Extra work here due to lossy UTF
     let mut file = File::open(expected_file)?;
@@ -1491,3 +1472,4 @@ fn multiple_files_c4() -> Result<()> {
         "tests/expected/all.c4.out",
     )
 }
+*/

@@ -1,4 +1,4 @@
-use clap::{ArgGroup, Parser};
+use clap::Parser;
 use std::{
     error::Error,
     fs,
@@ -40,10 +40,14 @@ pub fn run() {
     let config = ConfigArgs::parse();
     match validate_arguments(&config) {
         Ok(config) => {
-            for f in config.file {
+            for f in &config.file {
                 match get_reader(f.as_str()) {
                     Ok(reader) => match config.counts {
                         COUNTS::LINES(size) => {
+                            if config.file.len() > 1 {
+                                let header = format!("==> {} <==", f);
+                                println!("{}", header);
+                            }
                             let buf_reader = BufReader::new(reader);
                             let lines = buf_reader.lines().take(size);
                             for line in lines {
@@ -54,6 +58,10 @@ pub fn run() {
                             }
                         }
                         COUNTS::BYTES(size) => {
+                            if config.file.len() > 1 {
+                                let header = format!("==> {} <==", f);
+                                println!("{}", header);
+                            }
                             let mut bytes = reader.take(size as u64);
                             let mut buffer: Vec<u8> = Vec::with_capacity(size);
                             bytes.read_to_end(&mut buffer).unwrap();

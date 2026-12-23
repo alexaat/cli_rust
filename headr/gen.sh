@@ -2,8 +2,11 @@
 
 set -u
 
-ROOT="tests/inputs"
-OUT_DIR="tests/expected"
+ROOT="./tests/inputs"
+OUT_DIR="./tests/expected"
+
+INPUTS="./tests/inputs"
+
 
 [[ ! -d $OUT_DIR ]] && mkdir -p $OUT_DIR
 
@@ -58,3 +61,23 @@ cat $ALL | head -n 1 $ALL > "$OUT_DIR/all.txt.n.1.stdin"
 cat $ALL | head -n 20 $ALL > "$OUT_DIR/all.txt.n.20.stdin"
 cat $ALL | head --lines 1 $ALL > "$OUT_DIR/all.txt.lines.1.stdin"
 cat $ALL | head --lines 20 $ALL > "$OUT_DIR/all.txt.lines.20.stdin"  
+
+for FILE in $INPUTS/*.txt; do
+    BASENAME=$(basename "$FILE")
+    head      $FILE > ${OUT_DIR}/${BASENAME}.out
+    head -n 2 $FILE > ${OUT_DIR}/${BASENAME}.n2.out
+    head -n 4 $FILE > ${OUT_DIR}/${BASENAME}.n4.out
+    head -c 1 $FILE > ${OUT_DIR}/${BASENAME}.c1.out
+    head -c 2 $FILE > ${OUT_DIR}/${BASENAME}.c2.out
+    head -c 4 $FILE > ${OUT_DIR}/${BASENAME}.c4.out
+done
+
+ALL="$INPUTS/empty.txt $INPUTS/one.txt $INPUTS/two.txt $INPUTS/three.txt \
+    $INPUTS/twelve.txt"
+head      $ALL > $OUT_DIR/all.out
+head -n 2 $ALL > $OUT_DIR/all.n2.out
+head -n 4 $ALL > $OUT_DIR/all.n4.out
+head -c 1 $ALL > $OUT_DIR/all.c1.out
+head -c 2 $ALL > $OUT_DIR/all.c2.out
+head -c 4 $ALL > $OUT_DIR/all.c4.out
+
