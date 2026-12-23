@@ -1,4 +1,5 @@
 use clap::Parser;
+use regex::Regex;
 use std::{
     error::Error,
     fs,
@@ -38,6 +39,7 @@ struct Config {
 
 pub fn run() {
     let config = ConfigArgs::parse();
+    let mut make_offset = false;
     match validate_arguments(&config) {
         Ok(config) => {
             for f in &config.file {
@@ -45,6 +47,9 @@ pub fn run() {
                     Ok(reader) => match config.counts {
                         COUNTS::LINES(size) => {
                             if config.file.len() > 1 {
+                                if make_offset {
+                                    println!();
+                                }
                                 let header = format!("==> {} <==", f);
                                 println!("{}", header);
                             }
@@ -56,9 +61,14 @@ pub fn run() {
                                     Err(e) => eprintln!("{}", e),
                                 }
                             }
+
+                            make_offset = true;
                         }
                         COUNTS::BYTES(size) => {
                             if config.file.len() > 1 {
+                                if make_offset {
+                                    println!();
+                                }
                                 let header = format!("==> {} <==", f);
                                 println!("{}", header);
                             }
@@ -67,10 +77,15 @@ pub fn run() {
                             bytes.read_to_end(&mut buffer).unwrap();
                             let s = String::from_utf8_lossy(&buffer);
                             print!("{}", s);
+                            make_offset = true;
                         }
                     },
                     Err(e) => {
-                        eprintln!("{}", e)
+                        let mut message = format!("headr: cannot open '{}' for reading: {}", f, e);
+                        if let Ok(re) = Regex::new(r" \(os error \d+\)") {
+                            message = re.replace_all(message.as_str(), "").into();
+                        }
+                        eprintln!("{}", message);
                     }
                 }
             }

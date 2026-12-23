@@ -2,7 +2,7 @@ use anyhow::Result;
 use assert_cmd::Command;
 use predicates::prelude::*;
 use pretty_assertions::assert_eq;
-use std::fs::{self, File};
+use std::fs;
 use std::io::Read;
 
 const PRG: &str = "headr";
@@ -198,8 +198,17 @@ fn run(arguments: &[&str], expected_path: &str) {
 fn run_stdin(file: &str, arguments: &[&str], expected_path: &str) {
     let expected = fs::read_to_string(expected_path)
         .expect(format!("failed to read {}", expected_path).as_str());
-    let stdin =
-        fs::read_to_string(file).expect(format!("failed to read {}", expected_path).as_str());
+    //let stdin = fs::read_to_string(file).expect(format!("failed to read {}", file).as_str());
+    //let stdin = file;
+    let mut stdin = String::new();
+    let files = file.split(" ");
+    for path in files {
+        let mut buff = String::new();
+        let mut f = fs::File::open(path).unwrap();
+        f.read_to_string(&mut buff).unwrap();
+        stdin.push_str(buff.as_str());
+    }
+
     let output = Command::cargo_bin(PRG)
         .unwrap()
         .args(arguments)
@@ -256,7 +265,10 @@ fn test_empty_lines_1() {
 
 #[test]
 fn test_empty_lines_20() {
-    run(&[EMPTY, "--lines", "20"], "tests/expected/one.txt.lines.20");
+    run(
+        &[EMPTY, "--lines", "20"],
+        "tests/expected/empty.txt.lines.20",
+    );
 }
 
 //one
