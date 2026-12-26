@@ -42,6 +42,8 @@ for FILE in $ALL; do
 
 done
 
+echo "protected data" > $PROTECTED && chmod 000 $PROTECTED
+
 head $ALL > "$OUT_DIR/all.txt"  
 head -c 3 $ALL > "$OUT_DIR/all.txt.c.3"
 head -c 300 $ALL > "$OUT_DIR/all.txt.c.300"
@@ -61,6 +63,8 @@ cat $ALL | head -n 1 > "$OUT_DIR/all.txt.n.1.stdin"
 cat $ALL | head -n 20 > "$OUT_DIR/all.txt.n.20.stdin"
 cat $ALL | head --lines 1 > "$OUT_DIR/all.txt.lines.1.stdin"
 cat $ALL | head --lines 20 > "$OUT_DIR/all.txt.lines.20.stdin"  
+
+
 
 for FILE in $INPUTS/*.txt; do
     BASENAME=$(basename "$FILE")
