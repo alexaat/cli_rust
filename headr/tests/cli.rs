@@ -3,20 +3,17 @@ use assert_cmd::Command;
 use predicates::prelude::*;
 use pretty_assertions::assert_eq;
 use std::fs;
+use std::fs::File;
 use std::io::Read;
 
 const PRG: &str = "headr";
-const EMPTY: &str = "tests/inputs/empty.txt";
-const ONE: &str = "tests/inputs/one.txt";
-const TWO: &str = "tests/inputs/two.txt";
-const THREE: &str = "tests/inputs/three.txt";
-const TWELVE: &str = "tests/inputs/twelve.txt";
-const ALL: &str = "tests/inputs/empty.txt tests/inputs/one.txt tests/inputs/two.txt tests/inputs/three.txt tests/inputs/twelve.txt";
-/*
-    create protected file:
-    echo protected data > tests/inputs/protected.txt && chmod 000 tests/inputs/protected.txt
-*/
-const PROTECTED: &str = "tests/inputs/protected.txt";
+const EMPTY: &str = "./tests/inputs/empty.txt";
+const ONE: &str = "./tests/inputs/one.txt";
+const TWO: &str = "./tests/inputs/two.txt";
+const THREE: &str = "./tests/inputs/three.txt";
+const TWELVE: &str = "./tests/inputs/twelve.txt";
+const ALL: [&str; 5] = [EMPTY, ONE, TWO, THREE, TWELVE];
+const PROTECTED: &str = "./tests/inputs/protected.txt";
 
 #[test]
 fn usage() {
@@ -44,10 +41,12 @@ fn skip_bad_file() {
 
 #[test]
 fn skip_bad_file_all() {
-    let expected = fs::read_to_string("expected/all.txt").unwrap();
+    let expected = fs::read_to_string("tests/expected/all.txt").unwrap();
+    let non_existant = ["non_existant.txt"];
+    let args = [&ALL[..], &non_existant[..]].concat();
     Command::cargo_bin(PRG)
         .unwrap()
-        .args([ALL, "non_existant.txt"])
+        .args(args)
         .assert()
         .success()
         .stderr(predicate::str::contains(
@@ -88,11 +87,12 @@ fn skip_protected_file() {
 
 #[test]
 fn skip_protected_file_all() {
-    let expected = fs::read_to_string("expected/all.txt").unwrap();
+    let expected = fs::read_to_string("tests/expected/all.txt").unwrap();
     let expected_err = format!("headr: cannot open '{PROTECTED}' for reading: Permission denied");
+    let args = [&[PROTECTED], &ALL[..]].concat();
     Command::cargo_bin(PRG)
         .unwrap()
-        .args([PROTECTED, ALL])
+        .args(args)
         .assert()
         .success()
         .stderr(predicate::str::is_match(expected_err).unwrap())
@@ -184,15 +184,27 @@ fn illegal_byte_count_3() {
 }
 
 fn run(arguments: &[&str], expected_path: &str) {
-    let expected = fs::read_to_string(expected_path).unwrap();
+    let expected = fs::read_to_string(expected_path)
+        .expect(format!("failed to read {}", expected_path).as_str());
     let output = Command::cargo_bin(PRG)
         .unwrap()
         .args(arguments)
         .output()
         .unwrap();
+
+    println!("Status: {}", output.status);
+    println!("stdout: {}", String::from_utf8_lossy(&output.stdout));
+    println!("stderr: {}", String::from_utf8_lossy(&output.stderr));
+
     assert!(output.status.success());
-    let stdout = String::from_utf8(output.stdout).expect("invalid UTF-8");
-    assert_eq!(stdout, expected);
+    let output = String::from_utf8(output.stdout).expect("invalid UTF-8");
+    assert_eq!(output, expected);
+
+    // let mut cmd = Command::cargo_bin(PRG).unwrap();
+    // cmd.args(arguments)
+    //     .assert()
+    //     .success()
+    //     .stdout(predicate::str::contains(expected));
 }
 
 fn run_stdin(file: &str, arguments: &[&str], expected_path: &str) {
@@ -215,6 +227,9 @@ fn run_stdin(file: &str, arguments: &[&str], expected_path: &str) {
         .write_stdin(stdin)
         .output()
         .unwrap();
+    println!("Status: {}", output.status);
+    println!("stdout: {}", String::from_utf8_lossy(&output.stdout));
+    println!("stderr: {}", String::from_utf8_lossy(&output.stderr));
     assert!(output.status.success());
     let stdout = String::from_utf8(output.stdout).expect("invalid UTF-8");
     assert_eq!(stdout, expected);
@@ -1014,79 +1029,124 @@ fn test_twelve_stdin_dash_lines_20() {
 //all
 #[test]
 fn test_all() {
-    run(&[ALL], "tests/expected/all.txt");
+    run(&ALL, "tests/expected/all.txt");
 }
 
 #[test]
 fn test_all_c_3() {
-    run(&[ALL, "-c", "3"], "tests/expected/all.txt.c.3");
+    let arg = ["-c", "3"];
+    run(&[&ALL[..], &arg[..]].concat(), "tests/expected/all.txt.c.3");
 }
 
 #[test]
 fn test_all_c_300() {
-    run(&[ALL, "-c", "300"], "tests/expected/all.txt.c.300");
+    let arg = ["-c", "300"];
+    run(
+        &[&ALL[..], &arg[..]].concat(),
+        "tests/expected/all.txt.c.300",
+    );
 }
 
 #[test]
 fn test_all_bytes_3() {
-    run(&[ALL, "--bytes", "3"], "tests/expected/all.txt.bytes.3");
+    //let arg = ["--byte", "3"];
+    let mut args = ALL.to_vec();
+    args.push("--bytes");
+    args.push("3");
+    run(&args, "tests/expected/all.txt.bytes.3");
 }
 
 #[test]
 fn test_all_bytes_300() {
-    run(&[ALL, "--bytes", "300"], "tests/expected/all.txt.bytes.300");
+    let arg = ["--bytes", "300"];
+    run(
+        &[&ALL[..], &arg[..]].concat(),
+        "tests/expected/all.txt.bytes.300",
+    );
 }
 
 #[test]
 fn test_all_n_1() {
-    run(&[ALL, "-n", "1"], "tests/expected/all.txt.n.1");
+    let args = ["-n", "1"];
+    run(
+        &[&ALL[..], &args[..]].concat(),
+        "tests/expected/all.txt.n.1",
+    );
 }
 
 #[test]
 fn test_all_n_20() {
-    run(&[ALL, "-n", "20"], "tests/expected/all.txt.n.20");
+    let args = ["-n", "20"];
+    run(
+        &[&ALL[..], &args[..]].concat(),
+        "tests/expected/all.txt.n.20",
+    );
 }
 
 #[test]
 fn test_all_lines_1() {
-    run(&[ALL, "--lines", "1"], "tests/expected/all.txt.lines.1");
+    let args = ["--lines", "1"];
+    run(
+        &[&ALL, &args[..]].concat(),
+        "tests/expected/all.txt.lines.1",
+    );
 }
 
 #[test]
 fn test_all_lines_20() {
-    run(&[ALL, "--lines", "20"], "tests/expected/all.txt.lines.20");
+    let args = ["--lines", "20"];
+    run(
+        &[&ALL[..], &args[..]].concat(),
+        "tests/expected/all.txt.lines.20",
+    );
 }
 
 //all stdin
 #[test]
 fn test_all_stdin() {
-    run_stdin(ALL, &[], "tests/expected/all.txt.stdin");
+    run_stdin(ALL.join(" ").as_str(), &[], "tests/expected/all.txt.stdin");
 }
 
 #[test]
 fn test_all_stdin_dash() {
-    run_stdin(ALL, &["-"], "tests/expected/all.txt.stdin");
+    run_stdin(
+        ALL.join(" ").as_str(),
+        &["-"],
+        "tests/expected/all.txt.stdin",
+    );
 }
 
 #[test]
 fn test_all_stdin_c_3() {
-    run_stdin(ALL, &["-c", "3"], "tests/expected/all.txt.c.3.stdin");
+    run_stdin(
+        ALL.join(" ").as_str(),
+        &["-c", "3"],
+        "tests/expected/all.txt.c.3.stdin",
+    );
 }
 
 #[test]
 fn test_all_stdin_dash_c_3() {
-    run_stdin(ALL, &["-", "-c", "3"], "tests/expected/all.txt.c.3.stdin");
+    run_stdin(
+        ALL.join(" ").as_str(),
+        &["-", "-c", "3"],
+        "tests/expected/all.txt.c.3.stdin",
+    );
 }
 
 #[test]
 fn test_all_stdin_c_300() {
-    run_stdin(ALL, &["-c", "300"], "tests/expected/all.txt.c.300.stdin");
+    run_stdin(
+        ALL.join(" ").as_str(),
+        &["-c", "300"],
+        "tests/expected/all.txt.c.300.stdin",
+    );
 }
 
 #[test]
 fn test_all_stdin_dash_c_300() {
     run_stdin(
-        ALL,
+        ALL.join(" ").as_str(),
         &["-", "-c", "300"],
         "tests/expected/all.txt.c.300.stdin",
     );
@@ -1095,7 +1155,7 @@ fn test_all_stdin_dash_c_300() {
 #[test]
 fn test_all_stdin_bytes_3() {
     run_stdin(
-        ALL,
+        ALL.join(" ").as_str(),
         &["--bytes", "3"],
         "tests/expected/all.txt.bytes.3.stdin",
     );
@@ -1104,7 +1164,7 @@ fn test_all_stdin_bytes_3() {
 #[test]
 fn test_all_stdin_dash_bytes_3() {
     run_stdin(
-        ALL,
+        ALL.join(" ").as_str(),
         &["-", "--bytes", "3"],
         "tests/expected/all.txt.bytes.3.stdin",
     );
@@ -1113,7 +1173,7 @@ fn test_all_stdin_dash_bytes_3() {
 #[test]
 fn test_all_stdin_bytes_300() {
     run_stdin(
-        ALL,
+        ALL.join(" ").as_str(),
         &["--bytes", "300"],
         "tests/expected/all.txt.bytes.300.stdin",
     );
@@ -1122,7 +1182,7 @@ fn test_all_stdin_bytes_300() {
 #[test]
 fn test_all_stdin_dash_bytes_300() {
     run_stdin(
-        ALL,
+        ALL.join(" ").as_str(),
         &["-", "--bytes", "300"],
         "tests/expected/all.txt.bytes.300.stdin",
     );
@@ -1130,18 +1190,26 @@ fn test_all_stdin_dash_bytes_300() {
 
 #[test]
 fn test_all_stdin_n_20() {
-    run_stdin(ALL, &["-n", "20"], "tests/expected/all.txt.n.20.stdin");
+    run_stdin(
+        ALL.join(" ").as_str(),
+        &["-n", "20"],
+        "tests/expected/all.txt.n.20.stdin",
+    );
 }
 
 #[test]
 fn test_all_stdin_dash_n_20() {
-    run_stdin(ALL, &["-", "-n", "20"], "tests/expected/all.txt.n.20.stdin");
+    run_stdin(
+        ALL.join(" ").as_str(),
+        &["-", "-n", "20"],
+        "tests/expected/all.txt.n.20.stdin",
+    );
 }
 
 #[test]
 fn test_all_stdin_lines_20() {
     run_stdin(
-        ALL,
+        ALL.join(" ").as_str(),
         &["--lines", "20"],
         "tests/expected/all.txt.lines.20.stdin",
     );
@@ -1150,17 +1218,17 @@ fn test_all_stdin_lines_20() {
 #[test]
 fn test_all_stdin_dash_lines_20() {
     run_stdin(
-        ALL,
+        ALL.join(" ").as_str(),
         &["-", "--lines", "20"],
         "tests/expected/all.txt.lines.20.stdin",
     );
 }
+
 // from book
 //------------------------------------------------------------------
 
 // --------------------------------------------------
 
-/*
 fn execute(args: &[&str], expected_file: &str) -> Result<()> {
     // Extra work here due to lossy UTF
     let mut file = File::open(expected_file)?;
@@ -1484,4 +1552,3 @@ fn multiple_files_c4() -> Result<()> {
         "tests/expected/all.c4.out",
     )
 }
-*/

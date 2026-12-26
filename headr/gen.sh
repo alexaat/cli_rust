@@ -53,14 +53,14 @@ head --lines 1 $ALL > "$OUT_DIR/all.txt.lines.1"
 head --lines 20 $ALL > "$OUT_DIR/all.txt.lines.20"  
 
 cat $ALL | head > "$OUT_DIR/all.txt.stdin"  
-cat $ALL | head -c 3 $ALL > "$OUT_DIR/all.txt.c.3.stdin"
-cat $ALL | head -c 300 $ALL > "$OUT_DIR/all.txt.c.300.stdin"
-cat $ALL | head --bytes 3 $ALL > "$OUT_DIR/all.txt.bytes.3.stdin"
-cat $ALL | head --bytes 300 $ALL > "$OUT_DIR/all.txt.bytes.300.stdin"
-cat $ALL | head -n 1 $ALL > "$OUT_DIR/all.txt.n.1.stdin"
-cat $ALL | head -n 20 $ALL > "$OUT_DIR/all.txt.n.20.stdin"
-cat $ALL | head --lines 1 $ALL > "$OUT_DIR/all.txt.lines.1.stdin"
-cat $ALL | head --lines 20 $ALL > "$OUT_DIR/all.txt.lines.20.stdin"  
+cat $ALL | head -c 3 > "$OUT_DIR/all.txt.c.3.stdin"
+cat $ALL | head -c 300 > "$OUT_DIR/all.txt.c.300.stdin"
+cat $ALL | head --bytes 3 > "$OUT_DIR/all.txt.bytes.3.stdin"
+cat $ALL | head --bytes 300 > "$OUT_DIR/all.txt.bytes.300.stdin"
+cat $ALL | head -n 1 > "$OUT_DIR/all.txt.n.1.stdin"
+cat $ALL | head -n 20 > "$OUT_DIR/all.txt.n.20.stdin"
+cat $ALL | head --lines 1 > "$OUT_DIR/all.txt.lines.1.stdin"
+cat $ALL | head --lines 20 > "$OUT_DIR/all.txt.lines.20.stdin"  
 
 for FILE in $INPUTS/*.txt; do
     BASENAME=$(basename "$FILE")

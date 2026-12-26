@@ -3,18 +3,11 @@ use regex::Regex;
 use std::{
     error::Error,
     fs,
-    io::{BufRead, BufReader, Read},
+    io::{BufReader, Read},
 };
 
 #[derive(Parser, Debug)]
 #[command(version, about = "Print the first 10 lines of each FILE to standard output.", long_about = None)]
-// #[command(group(
-//     ArgGroup::new("mode")
-//         .args(["lines", "bytes"])
-//         .multiple(false)
-//         /*"headr: can't combine line and byte counts"*/
-//         /*the argument '--lines <LINES>' cannot be used with '--bytes <BYTES>'*/
-// ))]
 struct ConfigArgs {
     #[arg(value_name = "FILE")]
     file: Option<Vec<String>>,
@@ -53,15 +46,25 @@ pub fn run() {
                                 let header = format!("==> {} <==", f);
                                 println!("{}", header);
                             }
-                            let buf_reader = BufReader::new(reader);
-                            let lines = buf_reader.lines().take(size);
-                            for line in lines {
-                                match line {
-                                    Ok(line) => println!("{}", line),
-                                    Err(e) => eprintln!("{}", e),
+
+                            let mut buff: Vec<u8> = vec![];
+                            let mut counter = 0;
+                            for byte in reader.bytes() {
+                                let byte = byte.unwrap();
+                                if byte == b'\n' {
+                                    let s = String::from_utf8_lossy(&buff);
+                                    if !s.is_empty() {
+                                        print!("{}\n", s);
+                                    }
+                                    buff = vec![];
+                                    counter += 1;
+                                    if counter >= size {
+                                        break;
+                                    }
+                                } else {
+                                    buff.push(byte);
                                 }
                             }
-
                             make_offset = true;
                         }
                         COUNTS::BYTES(size) => {
