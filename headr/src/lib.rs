@@ -148,28 +148,14 @@ fn validate_arguments(config_args: &ConfigArgs) -> Result<Config, ERROR> {
                 return Err(ERROR::CombineLineAndByteCount(lines.clone(), bytes.clone()));
             }
             None => match lines.parse::<usize>() {
-                Ok(lines) => {
-                    if lines < 1 {
-                        return Err(ERROR::IllegalLineCount(format!("{}", lines)));
-                    }
-                    config.counts = COUNTS::LINES(lines);
-                }
-                Err(_) => {
-                    return Err(ERROR::IllegalLineCount(format!("{}", lines)));
-                }
+                Ok(lines) if lines > 0 => config.counts = COUNTS::LINES(lines),
+                _ => return Err(ERROR::IllegalLineCount(format!("{}", lines))),
             },
         },
         None => match &config_args.bytes {
             Some(bytes) => match bytes.parse::<usize>() {
-                Ok(bytes) => {
-                    if bytes < 1 {
-                        return Err(ERROR::IllegalByteCount(format!("{}", bytes)));
-                    }
-                    config.counts = COUNTS::BYTES(bytes);
-                }
-                Err(_) => {
-                    return Err(ERROR::IllegalByteCount(format!("{}", bytes)));
-                }
+                Ok(bytes) if bytes > 0 => config.counts = COUNTS::BYTES(bytes),
+                _ => return Err(ERROR::IllegalByteCount(format!("{}", bytes))),
             },
             None => {}
         },
