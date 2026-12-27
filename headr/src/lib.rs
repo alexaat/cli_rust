@@ -1,7 +1,6 @@
 use clap::Parser;
-use regex::Regex;
+use std::error::Error;
 use std::{
-    error::Error,
     fs,
     io::{BufReader, Read},
 };
@@ -30,83 +29,110 @@ struct Config {
     counts: COUNTS,
 }
 
-pub fn run() {
+#[derive(Debug)]
+pub enum ERROR {
+    CombineLineAndByteCount(String, String),
+    IllegalLineCount(String),
+    IllegalByteCount(String),
+    CannotOpenForReading(String, Box<dyn Error>),
+    UnknownError(Box<dyn Error>),
+}
+
+pub fn run(error_handler: fn(e: ERROR)) {
     let config = ConfigArgs::parse();
     let mut make_offset = false;
-    match validate_arguments(&config) {
-        Ok(config) => {
-            for f in &config.file {
-                match get_reader(f.as_str()) {
-                    Ok(reader) => match config.counts {
-                        COUNTS::LINES(size) => {
-                            if config.file.len() > 1 {
-                                if make_offset {
-                                    println!();
-                                }
-                                let header = format!("==> {} <==", f);
-                                println!("{}", header);
-                            }
 
-                            let mut buff: Vec<u8> = vec![];
-                            let mut counter = 0;
-                            for byte in reader.bytes() {
-                                let byte = byte.unwrap();
-                                if byte == b'\n' {
-                                    let s = String::from_utf8_lossy(&buff);
-                                    if !s.is_empty() {
-                                        print!("{}\n", s);
-                                    }
-                                    buff = vec![];
-                                    counter += 1;
-                                    if counter >= size {
-                                        break;
-                                    }
-                                } else {
-                                    buff.push(byte);
-                                }
-                            }
-                            make_offset = true;
+    let config = match validate_arguments(&config) {
+        Ok(config) => config,
+        Err(e) => {
+            error_handler(e);
+            return;
+        }
+    };
+
+    for f in &config.file {
+        let reader = match get_reader(f) {
+            Ok(reader) => reader,
+            Err(e) => {
+                error_handler(e);
+                continue;
+            }
+        };
+
+        match config.counts {
+            COUNTS::LINES(size) => {
+                if config.file.len() > 1 {
+                    if make_offset {
+                        println!();
+                    }
+                    let header = format!("==> {} <==", f);
+                    println!("{}", header);
+                }
+
+                let mut buff: Vec<u8> = vec![];
+                let mut counter = 0;
+                for byte in reader.bytes() {
+                    let byte = match byte {
+                        Ok(byte) => byte,
+                        Err(e) => {
+                            error_handler(ERROR::UnknownError(Box::new(e)));
+                            return;
                         }
-                        COUNTS::BYTES(size) => {
-                            if config.file.len() > 1 {
-                                if make_offset {
-                                    println!();
-                                }
-                                let header = format!("==> {} <==", f);
-                                println!("{}", header);
-                            }
-                            let mut bytes = reader.take(size as u64);
-                            let mut buffer: Vec<u8> = Vec::with_capacity(size);
-                            bytes.read_to_end(&mut buffer).unwrap();
-                            let s = String::from_utf8_lossy(&buffer);
-                            print!("{}", s);
-                            make_offset = true;
+                    };
+
+                    if byte == b'\n' {
+                        let s = String::from_utf8_lossy(&buff);
+                        if !s.is_empty() {
+                            print!("{}\n", s);
                         }
-                    },
-                    Err(e) => {
-                        let mut message = format!("headr: cannot open '{}' for reading: {}", f, e);
-                        if let Ok(re) = Regex::new(r" \(os error \d+\)") {
-                            message = re.replace_all(message.as_str(), "").into();
+                        buff = vec![];
+                        counter += 1;
+                        if counter >= size {
+                            break;
                         }
-                        eprintln!("{}", message);
+                    } else {
+                        buff.push(byte);
                     }
                 }
+                make_offset = true;
+            }
+            COUNTS::BYTES(size) => {
+                if config.file.len() > 1 {
+                    if make_offset {
+                        println!();
+                    }
+                    let header = format!("==> {} <==", f);
+                    println!("{}", header);
+                }
+                let mut bytes = reader.take(size as u64);
+                let mut buffer: Vec<u8> = Vec::with_capacity(size);
+                if let Err(e) = bytes.read_to_end(&mut buffer) {
+                    error_handler(ERROR::UnknownError(Box::new(e)));
+                    return;
+                }
+                let s = String::from_utf8_lossy(&buffer);
+                print!("{}", s);
+                make_offset = true;
             }
         }
-        Err(e) => eprintln!("{}", e),
     }
 }
 
-fn get_reader(file: &str) -> Result<Box<dyn Read>, Box<dyn Error>> {
+fn get_reader(file: &str) -> Result<Box<dyn Read>, ERROR> {
     if file == "-" {
         Ok(Box::new(BufReader::new(std::io::stdin())))
     } else {
-        let file = fs::File::open(file)?;
-        Ok(Box::new(BufReader::new(file)))
+        match fs::File::open(file) {
+            Ok(file) => Ok(Box::new(BufReader::new(file))),
+            Err(e) => {
+                let err = ERROR::CannotOpenForReading(file.to_string(), Box::new(e));
+                return Err(err);
+            }
+        }
     }
 }
 
-fn validate_arguments(config_args: &ConfigArgs) -> Result<Config, String> {
+fn validate_arguments(config_args: &ConfigArgs) -> Result<Config, ERROR> {
     let mut config = Config {
         file: vec!["-".into()],
         counts: COUNTS::LINES(10),
@@ -118,18 +144,18 @@ fn validate_arguments(config_args: &ConfigArgs) -> Result<Config, String> {
 
     match &config_args.lines {
         Some(lines) => match &config_args.bytes {
-            Some(_) => {
-                return Err(format!("headr: can't combine line and byte counts"));
+            Some(bytes) => {
+                return Err(ERROR::CombineLineAndByteCount(lines.clone(), bytes.clone()));
             }
             None => match lines.parse::<usize>() {
                 Ok(lines) => {
                     if lines < 1 {
-                        return Err(format!("headr: illegal line count -- {}", lines));
+                        return Err(ERROR::IllegalLineCount(format!("{}", lines)));
                     }
                     config.counts = COUNTS::LINES(lines);
                 }
                 Err(_) => {
-                    return Err(format!("headr: illegal line count -- {}", lines));
+                    return Err(ERROR::IllegalLineCount(format!("{}", lines)));
                 }
             },
         },
@@ -137,12 +163,12 @@ fn validate_arguments(config_args: &ConfigArgs) -> Result<Config, String> {
             Some(bytes) => match bytes.parse::<usize>() {
                 Ok(bytes) => {
                     if bytes < 1 {
-                        return Err(format!("headr: illegal byte count -- {}", bytes));
+                        return Err(ERROR::IllegalByteCount(format!("{}", bytes)));
                     }
                     config.counts = COUNTS::BYTES(bytes);
                 }
                 Err(_) => {
-                    return Err(format!("headr: illegal byte count -- {}", bytes));
+                    return Err(ERROR::IllegalByteCount(format!("{}", bytes)));
                 }
             },
             None => {}
