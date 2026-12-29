@@ -445,6 +445,7 @@ dependencies = [
  "predicates",
  "pretty_assertions",
  "rand",
+ "regex",
 ]
 
 [[package]]

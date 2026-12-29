@@ -1,26 +1,31 @@
-#[derive(Debug)]
-pub struct Config {
-    files: Vec<String>,
-    lines: bool,
-    words: bool,
-    bytes: bool,
-    chars: bool,
-}
+use clap::{ArgGroup, Parser};
 
-impl Default for Config {
-    fn default() -> Self {
-        Self {
-            files: vec!["-".to_string()],
-            lines: false,
-            words: false,
-            bytes: false,
-            chars: false,
-        }
-    }
+#[derive(Parser, Debug)]
+#[command(version, about = "Rust wc", long_about = None)]
+#[command(group(
+    ArgGroup::new("mode")
+        .args(["bytes", "chars"])
+        .multiple(false)
+))]
+pub struct Config {
+    #[arg(value_name = "FILE", default_value = "-")]
+    files: Vec<String>,
+    ///Show byte count
+    #[arg(short = 'c', long)]
+    bytes: bool,
+    ///Show character count   
+    #[arg(short = 'm', long)]
+    chars: bool,
+    ///Show line count
+    #[arg(short = 'l', long)]
+    lines: bool,
+    ///Show word count
+    #[arg(short = 'w', long)]
+    words: bool,
 }
 
 pub fn get_args() -> Config {
-    Config::default()
+    Config::parse()
 }
 
 pub fn run(config: &Config) {
