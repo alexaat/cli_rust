@@ -1,3 +1,7 @@
+use wcr::get_args;
+use wcr::run;
+
 fn main() {
-    wcr::run();
+    let config = get_args();
+    run(&config);
 }
