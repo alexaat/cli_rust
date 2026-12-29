@@ -24,6 +24,27 @@ pub struct Config {
     words: bool,
 }
 
+#[derive(PartialEq, Debug)]
+pub struct FileInfo {
+    file: Option<String>,
+    bytes: usize,
+    lines: usize,
+    chars: usize,
+    words: usize,
+}
+
+impl Default for FileInfo {
+    fn default() -> Self {
+        Self {
+            file: None,
+            bytes: 0,
+            lines: 0,
+            chars: 0,
+            words: 0,
+        }
+    }
+}
+
 pub fn get_args() -> Config {
     let mut config = Config::parse();
     validate_args_defaults(&mut config);
@@ -44,4 +65,37 @@ fn validate_args_defaults(config: &mut Config) {
 
 pub fn run(config: &Config) {
     println!("{:?}", config);
+}
+
+pub fn count(input: String) -> FileInfo {
+    FileInfo::default()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{FileInfo, count};
+
+    #[test]
+    fn text_count() {
+        let text = "Hello   world!
+This line	contains	tabs.
+Multiple     spaces    here.
+
+UTF-8: café naïve € £
+Japanese: こんにちは 世界
+Emoji: 😀 🚀 🌍
+Mixed: hello	世界   café
+
+Last line has trailing spaces      "
+            .to_string();
+        let file_info = count(text);
+        let expected = FileInfo {
+            file: None,
+            bytes: 217,
+            lines: 10,
+            chars: 184,
+            words: 30,
+        };
+        assert_eq!(file_info, expected);
+    }
 }
