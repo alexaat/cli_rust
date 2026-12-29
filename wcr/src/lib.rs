@@ -25,7 +25,21 @@ pub struct Config {
 }
 
 pub fn get_args() -> Config {
-    Config::parse()
+    let mut config = Config::parse();
+    validate_args_defaults(&mut config);
+    config
+}
+
+//when no flags provided set default to lines, words and bytes
+fn validate_args_defaults(config: &mut Config) {
+    if [config.bytes, config.chars, config.lines, config.words]
+        .iter()
+        .all(|v| v == &false)
+    {
+        config.bytes = true;
+        config.lines = true;
+        config.words = true;
+    }
 }
 
 pub fn run(config: &Config) {
