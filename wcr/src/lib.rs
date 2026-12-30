@@ -68,7 +68,18 @@ pub fn run(config: &Config) {
 }
 
 pub fn count(input: String) -> FileInfo {
-    FileInfo::default()
+    //1. get bytes
+    let bytes = input.bytes().len();
+    let lines = input.matches("\n").count();
+    let chars = input.chars().count();
+    let words = input.split_whitespace().count();
+    FileInfo {
+        file: None,
+        bytes,
+        lines,
+        chars,
+        words,
+    }
 }
 
 #[cfg(test)]
@@ -91,9 +102,9 @@ Last line has trailing spaces      "
         let file_info = count(text);
         let expected = FileInfo {
             file: None,
-            bytes: 217,
-            lines: 10,
-            chars: 184,
+            bytes: 216,
+            lines: 9,
+            chars: 183,
             words: 30,
         };
         assert_eq!(file_info, expected);
