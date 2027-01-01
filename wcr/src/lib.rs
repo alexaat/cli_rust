@@ -1,5 +1,5 @@
 use clap::{ArgGroup, Parser};
-use regex::bytes;
+//use regex::bytes;
 use std::error::Error;
 use std::fs;
 use std::io::{BufReader, Read};
@@ -69,9 +69,10 @@ fn validate_args_defaults(config: &mut Config) {
 
 pub fn run(config: &Config) {
     let mut infos = build_raw_infos(&config.files);
+    let column_width = calculate_column_width(&infos);
     filter_infos(&mut infos, &config);
     add_total_info(&mut infos);
-    println!("{:#?}", infos); //print_report(&file_infos, &config);
+    print_infos(&infos, column_width);
 }
 
 fn build_raw_infos(files: &Vec<String>) -> Vec<Result<FileInfo, String>> {
@@ -82,11 +83,11 @@ fn build_raw_infos(files: &Vec<String>) -> Vec<Result<FileInfo, String>> {
             Ok(mut reader) => {
                 let mut buff = String::new();
                 if let Err(e) = reader.read_to_string(&mut buff) {
-                    file_infos.push(Err(format!("{}", e)));
+                    file_infos.push(Err(format!("{}: {}", path, e)));
                     continue;
                 }
                 let file_path: Option<String> = if path == "-" {
-                    None
+                    Some(String::new())
                 } else {
                     Some(String::from(path))
                 };
@@ -94,11 +95,12 @@ fn build_raw_infos(files: &Vec<String>) -> Vec<Result<FileInfo, String>> {
                 file_info.file = file_path;
                 file_infos.push(Ok(file_info));
             }
-            Err(e) => file_infos.push(Err(format!("{}", e))),
+            Err(e) => file_infos.push(Err(format!("{}: {}", path, e))),
         }
     }
     file_infos
 }
+
 fn filter_infos(infos: &mut Vec<Result<FileInfo, String>>, config: &Config) {
     for info in infos {
         if let Ok(info) = info {
@@ -117,13 +119,12 @@ fn filter_infos(infos: &mut Vec<Result<FileInfo, String>>, config: &Config) {
         }
     }
 }
+
 fn add_total_info(infos: &mut Vec<Result<FileInfo, String>>) {
     let mut total_info = FileInfo::default();
     total_info.file = Some("total".to_string());
-    let mut counter: usize = 0;
     for info in &mut *infos {
         if let Ok(info) = info {
-            counter += 1;
             if let Some(bytes) = info.bytes {
                 match total_info.bytes {
                     Some(b) => total_info.bytes = Some(b + bytes),
@@ -150,18 +151,60 @@ fn add_total_info(infos: &mut Vec<Result<FileInfo, String>>) {
             }
         }
     }
-    if counter > 1 {
+    if infos.len() > 1 {
         infos.push(Ok(total_info));
     }
 }
-// fn print_report(file_infos: &Vec<Result<FileInfo, String>>, config: &Config) {
-//     for info in file_infos {
-//         println!(
-//             "{:>8}{:>8}{:>8}{:>8} {:?}",
-//             info.lines, info.words, info.chars, info.bytes, info.file
-//         );
-//     }
-// }
+
+fn calculate_column_width(infos: &Vec<Result<FileInfo, String>>) -> usize {
+    let mut num = 1;
+    for info in infos {
+        if let Ok(info) = info {
+            let values = [info.bytes, info.chars, info.words, info.lines];
+            for value in values {
+                let n = value.unwrap_or(1).to_string().len();
+                if n > num {
+                    num = n;
+                }
+            }
+        }
+    }
+    num
+}
+
+fn print_infos(infos: &Vec<Result<FileInfo, String>>, width: usize) {
+    let mut arg_counter: usize = 0;
+    for info in infos {
+        match info {
+            Ok(info) => {
+                let mut pattern = String::from("");
+                let mut first_entry = true;
+                for value in [info.lines, info.words, info.chars, info.bytes] {
+                    if let Some(value) = value {
+                        arg_counter += 1;
+                        if first_entry {
+                            pattern = format!("{:>width$}", value);
+                            first_entry = false;
+                        } else {
+                            pattern = format!("{} {:>width$}", pattern, value);
+                        }
+                    }
+                }
+                if let Some(file) = &info.file {
+                    if !file.is_empty() {
+                        pattern = format!("{} {}", pattern, file);
+                    }
+                }
+
+                if arg_counter == 1 && infos.len() == 1 {
+                    pattern = pattern.trim_start().to_string();
+                }
+                println!("{}", pattern);
+            }
+            Err(e) => eprintln!("{}", e),
+        }
+    }
+}
 
 pub fn count(input: String) -> FileInfo {
     let bytes = Some(input.bytes().len());

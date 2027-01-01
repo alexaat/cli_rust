@@ -5,3 +5,7 @@ fn main() {
     let config = get_args();
     run(&config);
 }
+
+/*
+| od -An -t u1
+*/
